@@ -1,4 +1,4 @@
-import type { FeatureCollection, LineString, Point } from 'geojson';
+import type { FeatureCollection, GeoJsonProperties, LineString, Point } from 'geojson';
 import { PeriodicElement } from '../models/periodic-element.interface';
 
 export interface GironaPlaceProperties {
@@ -70,7 +70,7 @@ export const MOCK_FEATURE_COLLECTION: FeatureCollection<Point, GironaPlaceProper
   ],
 };
 
-export const MOCK_LINE_GEOJSON: FeatureCollection<LineString, unknown> = {
+export const MOCK_LINE_GEOJSON: FeatureCollection<LineString, GeoJsonProperties> = {
   type: 'FeatureCollection',
   features: [
     {
