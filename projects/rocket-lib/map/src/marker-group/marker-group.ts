@@ -10,12 +10,12 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import type { FeatureCollection } from 'geojson';
-import {
+import type {
   LngLatLike,
   MapLayerMouseEvent,
   Popup,
-  type GeoJSONSource,
-  type Map as MapLibreMap,
+  GeoJSONSource,
+  Map as MapLibreMap,
 } from 'maplibre-gl';
 import { RocketMapRef } from '../map-ref';
 import type { LayerConfig } from '../models/layer.interface';
@@ -227,8 +227,9 @@ export class RocketMarkerGroup {
     const geometry = feature?.geometry;
     const map = this.mapRef.map();
     const template = this.popupTmp();
+    const Popup = this.mapRef.popupConstructor();
 
-    if (!template || !map || !feature || geometry?.type !== 'Point') {
+    if (!template || !map || !Popup || !feature || geometry?.type !== 'Point') {
       return;
     }
 

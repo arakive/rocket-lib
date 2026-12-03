@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 import { RocketMapRef } from '../map-ref';
+import { ROCKET_MAP_STYLE } from '../map-style.token';
 
 @Component({
   selector: 'rocket-map',
@@ -25,9 +26,9 @@ import { RocketMapRef } from '../map-ref';
   },
 })
 export class RocketMap implements OnDestroy {
-  readonly center = input<[longitude: number, latitude: number]>([0, 0]);
-  readonly zoom = input(2);
-  readonly mapStyle = input('https://demotiles.maplibre.org/style.json');
+  readonly center = input<[longitude: number, latitude: number]>([2.1085358, 41.5463476]);
+  readonly zoom = input(8);
+  readonly mapStyle = input(inject(ROCKET_MAP_STYLE));
   readonly showNavigationControl = input(true);
   readonly workerUrl = input('assets/maplibre-gl-worker.mjs');
 
@@ -48,6 +49,7 @@ export class RocketMap implements OnDestroy {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     this.mapRef.map.set(null);
+    this.mapRef.popupConstructor.set(null);
     this.map?.remove();
     this.map = null;
   }
@@ -57,7 +59,7 @@ export class RocketMap implements OnDestroy {
       return;
     }
 
-    const { Map, NavigationControl, setWorkerUrl } = await import('maplibre-gl');
+    const { Map, NavigationControl, Popup, setWorkerUrl } = await import('maplibre-gl');
     if (this.destroyed) {
       return;
     }
@@ -77,6 +79,7 @@ export class RocketMap implements OnDestroy {
     if (this.showNavigationControl()) {
       this.map.addControl(new NavigationControl(), 'top-right');
     }
+    this.mapRef.popupConstructor.set(Popup);
     this.mapRef.map.set(this.map);
 
     if (typeof ResizeObserver !== 'undefined') {

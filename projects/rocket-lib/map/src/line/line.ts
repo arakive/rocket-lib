@@ -8,8 +8,8 @@ import {
   TemplateRef,
   ViewContainerRef,
 } from '@angular/core';
-import { FeatureCollection } from 'geojson';
-import { GeoJSONSource, MapLayerMouseEvent, MapLibreMap, Popup } from 'maplibre-gl';
+import type { FeatureCollection } from 'geojson';
+import type { GeoJSONSource, MapLayerMouseEvent, Map as MapLibreMap } from 'maplibre-gl';
 import { RocketMapRef } from '../map-ref';
 
 let nextLineId = 0;
@@ -29,6 +29,9 @@ export class RocketLine {
 
   /** Wether if selectable or not */
   readonly selectable = input(false, { transform: booleanAttribute });
+
+  /** Wether if you want to fit to line bounds when data is loaded at the first time */
+  readonly noFitBoundsOnInit = input(false, { transform: booleanAttribute });
 
   private readonly sourceId = `rocket-line-source-${nextLineId}`;
   private readonly layerId = `${this.sourceId}-layer`;
@@ -73,7 +76,7 @@ export class RocketLine {
     });
   }
 
-  private addLayerWhenReady(map: MapLibreMap) {
+  private async addLayerWhenReady(map: MapLibreMap) {
     if (!map.getSource(this.sourceId)) {
       map.addSource(this.sourceId, {
         type: 'geojson',
@@ -106,13 +109,25 @@ export class RocketLine {
       map.off('click', this.layerId, this.handleLineClick);
       map.on('click', this.layerId, this.handleLineClick);
     }
+
+    if (!this.noFitBoundsOnInit()) {
+      const source = map.getSource(this.sourceId);
+      if (source?.type === 'geojson') {
+        const bounds = await (source as GeoJSONSource).getBounds();
+
+        if (!bounds.isEmpty() && this.mapRef.map() === map) {
+          map.fitBounds(bounds, { padding: 40, duration: 1500 });
+        }
+      }
+    }
   }
 
   private handleLineClick = (event: MapLayerMouseEvent) => {
     const map = this.mapRef.map();
     const template = this.popupTmp();
+    const Popup = this.mapRef.popupConstructor();
 
-    if (!template || !map) {
+    if (!template || !map || !Popup) {
       return;
     }
 

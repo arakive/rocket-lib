@@ -1,7 +1,6 @@
 import type { TemplateRef } from '@angular/core';
 import { contentChild, Directive, effect, inject, input, ViewContainerRef } from '@angular/core';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
-import { Popup } from 'maplibre-gl';
 import { RocketMapRef } from '../map-ref';
 
 /** MapLibre source and layer IDs must be unique within a map. */
@@ -124,8 +123,9 @@ export class RocketMarker {
   private handleMarkerClick = () => {
     const map = this.mapRef.map();
     const template = this.popupTmp();
+    const Popup = this.mapRef.popupConstructor();
 
-    if (!template || !map) {
+    if (!template || !map || !Popup) {
       return;
     }
 
