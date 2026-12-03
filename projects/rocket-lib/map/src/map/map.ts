@@ -37,7 +37,6 @@ export class RocketMap implements OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly mapRef = inject(RocketMapRef);
   private map: MapLibreMap | null = null;
-  private resizeObserver: ResizeObserver | null = null;
   private destroyed = false;
 
   constructor() {
@@ -46,8 +45,6 @@ export class RocketMap implements OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = null;
     this.mapRef.map.set(null);
     this.mapRef.popupConstructor.set(null);
     this.map?.remove();
@@ -81,10 +78,5 @@ export class RocketMap implements OnDestroy {
     }
     this.mapRef.popupConstructor.set(Popup);
     this.mapRef.map.set(this.map);
-
-    if (typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver(() => this.map?.resize());
-      this.resizeObserver.observe(this.viewport().nativeElement);
-    }
   }
 }
