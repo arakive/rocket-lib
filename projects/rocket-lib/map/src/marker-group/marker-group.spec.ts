@@ -15,6 +15,7 @@ describe('RocketMarkerGroup', () => {
     getLayer: vi.fn(() => undefined),
     addSource: vi.fn(),
     addLayer: vi.fn(),
+    setPaintProperty: vi.fn(),
     on: vi.fn(),
     off: vi.fn(),
     fitBounds: vi.fn(),

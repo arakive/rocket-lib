@@ -1,6 +1,10 @@
 {
   "name": "@arakive/ngx-rocket-ui",
-  "version": "0.0.1",
+  "version": "0.0.2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arakive/rocket-lib.git"
+  },
   "peerDependencies": {
     "@angular/common": "^22.2.0",
     "@angular/core": "^22.2.0",
