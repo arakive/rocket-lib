@@ -1,0 +1,72 @@
+name: Publish library to npm
+
+on:
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@v6
+
+      - name: Ensure npm supports trusted publishing
+        run: npm install --global npm@^11.5.1
+
+      - name: Check whether this version is already published
+        id: version
+        run: |
+          PACKAGE_NAME=$(jq -r '.name' projects/rocket-lib/package.json)
+          PACKAGE_VERSION=$(jq -r '.version' projects/rocket-lib/package.json)
+          npm view "$PACKAGE_NAME" versions --json > "$RUNNER_TEMP/published-versions.json"
+
+          if jq -e --arg version "$PACKAGE_VERSION" \
+            'if type == "array" then index($version) != null else . == $version end' \
+            "$RUNNER_TEMP/published-versions.json" > /dev/null; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "$PACKAGE_NAME@$PACKAGE_VERSION is already on npm; skipping publication."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "Publishing $PACKAGE_NAME@$PACKAGE_VERSION."
+          fi
+
+      - name: Install dependencies
+        if: steps.version.outputs.publish == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Test library
+        if: steps.version.outputs.publish == 'true'
+        run: pnpm exec ng test rocket-lib --watch=false
+
+      - name: Build library
+        if: steps.version.outputs.publish == 'true'
+        run: pnpm exec ng build rocket-lib --configuration production --watch=false
+
+      - name: Verify the built package version
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          SOURCE_VERSION=$(jq -r '.version' projects/rocket-lib/package.json)
+          BUILT_VERSION=$(jq -r '.version' dist/rocket-lib/package.json)
+          test "$SOURCE_VERSION" = "$BUILT_VERSION"
+
+      - name: Publish to npm
+        if: steps.version.outputs.publish == 'true'
+        working-directory: dist/rocket-lib
+        run: npm publish --access public
