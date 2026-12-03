@@ -75,7 +75,7 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Mapa: instalación en una aplicación Angular
 
-El mapa se importa desde `@arakive/ngx-rocket-ui/map`. La librería declara `maplibre-gl` como *peer dependency*: la aplicación debe tener instalada una versión compatible. Además, MapLibre necesita estilos globales y un worker servido como archivo estático.
+El mapa se importa desde `@arakive/ngx-rocket-ui/map`. La librería declara `maplibre-gl` como _peer dependency_: la aplicación debe tener instalada una versión compatible. Además, MapLibre necesita estilos globales y un worker servido como archivo estático.
 
 ```mermaid
 flowchart LR
