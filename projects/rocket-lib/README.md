@@ -30,7 +30,9 @@ This command will compile your project, and the build artifacts will be placed i
 
 Every push to `develop` runs `.github/workflows/publish-npm.yml`. If the version in
 `projects/rocket-lib/package.json` is not already on npm, the workflow installs
-dependencies, runs the library tests, builds the library, then publishes `dist/rocket-lib`.
+dependencies, runs the library tests, builds the library, then stages `dist/rocket-lib` on npm.
+Review the staged package in npm's **Staged Packages** tab and approve it with 2FA to
+make the new version publicly available.
 Update that version in the same change you merge into `develop` for each release.
 npm versions cannot be published twice.
 
@@ -41,8 +43,10 @@ in the npm settings for `@arakive/ngx-rocket-ui` with these values:
 - Repository: `rocket-lib`
 - Workflow filename: `publish-npm.yml`
 - Environment name: leave empty
-- Allowed actions: enable direct `npm publish`
+- Allowed actions: leave direct `npm publish` disabled; `npm stage publish` is allowed
 
+If an existing trusted publisher allows direct publishing, remove it in npm and
+create a new stage-only configuration; npm does not edit existing trust settings.
 The workflow uses npm's OIDC authentication, so no npm publish token is needed in
 GitHub Secrets. Create the trusted publisher shortly before merging the first new
 version; npm requires its first successful publication within two days of setup.
@@ -71,7 +75,7 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Mapa: instalación en una aplicación Angular
 
-El mapa se importa desde `@arakive/ngx-rocket-ui/map`. La librería declara `maplibre-gl` como *peer dependency*: la aplicación debe tener instalada una versión compatible. Además, MapLibre necesita estilos globales y un worker servido como archivo estático.
+El mapa se importa desde `@arakive/ngx-rocket-ui/map`. La librería declara `maplibre-gl` como _peer dependency_: la aplicación debe tener instalada una versión compatible. Además, MapLibre necesita estilos globales y un worker servido como archivo estático.
 
 ```mermaid
 flowchart LR

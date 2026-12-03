@@ -1,4 +1,4 @@
-name: Publish library to npm
+name: Stage library for npm
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  stage:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -22,13 +22,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - uses: pnpm/action-setup@v6
 
-      - name: Ensure npm supports trusted publishing
-        run: npm install --global npm@^11.5.1
+      - name: Ensure npm supports staged publishing
+        run: npm install --global npm@^11.15.0
 
       - name: Check whether this version is already published
         id: version
@@ -66,7 +65,7 @@ jobs:
           BUILT_VERSION=$(jq -r '.version' dist/rocket-lib/package.json)
           test "$SOURCE_VERSION" = "$BUILT_VERSION"
 
-      - name: Publish to npm
+      - name: Stage package on npm
         if: steps.version.outputs.publish == 'true'
         working-directory: dist/rocket-lib
-        run: npm publish --access public
+        run: npm stage publish --access public
