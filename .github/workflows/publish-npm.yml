@@ -30,7 +30,6 @@ jobs:
         run: npm install --global npm@^11.15.0
 
       - name: Check whether this version is already published
-        id: version
         run: |
           PACKAGE_NAME=$(jq -r '.name' projects/rocket-lib/package.json)
           PACKAGE_VERSION=$(jq -r '.version' projects/rocket-lib/package.json)
@@ -39,33 +38,27 @@ jobs:
           if jq -e --arg version "$PACKAGE_VERSION" \
             'if type == "array" then index($version) != null else . == $version end' \
             "$RUNNER_TEMP/published-versions.json" > /dev/null; then
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-            echo "$PACKAGE_NAME@$PACKAGE_VERSION is already on npm; skipping publication."
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-            echo "Publishing $PACKAGE_NAME@$PACKAGE_VERSION."
+            echo "::error title=Version already published::$PACKAGE_NAME@$PACKAGE_VERSION is already on npm. Update projects/rocket-lib/package.json before publishing."
+            exit 1
           fi
 
+          echo "Publishing $PACKAGE_NAME@$PACKAGE_VERSION."
+
       - name: Install dependencies
-        if: steps.version.outputs.publish == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Test library
-        if: steps.version.outputs.publish == 'true'
         run: pnpm exec ng test rocket-lib --watch=false
 
       - name: Build library
-        if: steps.version.outputs.publish == 'true'
         run: pnpm exec ng build rocket-lib --configuration production --watch=false
 
       - name: Verify the built package version
-        if: steps.version.outputs.publish == 'true'
         run: |
           SOURCE_VERSION=$(jq -r '.version' projects/rocket-lib/package.json)
           BUILT_VERSION=$(jq -r '.version' dist/rocket-lib/package.json)
           test "$SOURCE_VERSION" = "$BUILT_VERSION"
 
       - name: Stage package on npm
-        if: steps.version.outputs.publish == 'true'
         working-directory: dist/rocket-lib
         run: npm stage publish --access public
