@@ -63,45 +63,102 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 
-## Map
+## Mapa: instalación en una aplicación Angular
 
-The map component is available from the `rocket-lib/map` entry point. Install `maplibre-gl` as a peer dependency, copy `maplibre-gl/dist/maplibre-gl-worker.mjs` to `assets/maplibre-gl-worker.mjs`, and include its global stylesheet in your application's global styles:
+El mapa se importa desde `@arakive/ngx-rocket-ui/map`. La librería declara `maplibre-gl` como *peer dependency*: la aplicación debe tener instalada una versión compatible. Además, MapLibre necesita estilos globales y un worker servido como archivo estático.
 
-```css
-@import 'maplibre-gl/dist/maplibre-gl.css';
+```mermaid
+flowchart LR
+  A[Aplicación Angular] --> B[Instala librería y maplibre-gl]
+  A --> C[Importa CSS global de MapLibre]
+  A --> D[Copia worker y shared a assets]
+  B --> E[rocket-map]
+  C --> E
+  D --> F[assets/maplibre-gl-worker.mjs]
+  E -->|configura la URL del worker| F
 ```
 
-MapLibre GL JS v6 uses an ESM worker. Configure the copy in an Angular application's `assets` list:
+### Pasos en la aplicación consumidora
 
-```json
-{
-  "glob": "maplibre-gl-worker.mjs",
-  "input": "node_modules/maplibre-gl/dist",
-  "output": "assets"
-}
-```
+1. Instala la librería y MapLibre GL JS 6:
 
-`RocketMap` points to that worker by default. Override its `workerUrl` input if the asset is served from a different path; use the same worker URL for every map in the application.
+   ```bash
+   pnpm add @arakive/ngx-rocket-ui maplibre-gl@^6.16.0
+   ```
 
-Import `RocketMap` in a standalone component and provide a height with a CSS class or style. The component has a minimum height of 16rem, starts centered at `[0, 0]` with zoom `2`, and shows MapLibre's navigation controls by default.
+2. Añade el CSS de MapLibre al archivo global de estilos de la aplicación (por ejemplo, `src/styles.css`):
+
+   ```css
+   @import 'maplibre-gl/dist/maplibre-gl.css';
+   ```
+
+3. En `angular.json`, dentro de `projects.<nombre-de-la-app>.architect.build.options.assets`, añade estas entradas junto a los assets existentes:
+
+   ```json
+   [
+     {
+       "glob": "maplibre-gl-worker.mjs",
+       "input": "node_modules/maplibre-gl/dist",
+       "output": "assets"
+     },
+     {
+       "glob": "maplibre-gl-shared.mjs",
+       "input": "node_modules/maplibre-gl/dist",
+       "output": "assets"
+     }
+   ]
+   ```
+
+   Los dos archivos deben quedar en la misma carpeta: algunas versiones de MapLibre 6 cargan `maplibre-gl-shared.mjs` desde el worker. `RocketMap` usa por defecto `assets/maplibre-gl-worker.mjs`, por lo que no hace falta configurar su URL en la aplicación. Si sirves los archivos en otra ruta, cambia el input `workerUrl` del mapa y usa la misma URL en todos los mapas de la aplicación.
+
+4. Importa el componente en una vista standalone y dale una altura:
+
+   ```ts
+   import { Component } from '@angular/core';
+   import { RocketMap } from '@arakive/ngx-rocket-ui/map';
+
+   @Component({
+     selector: 'app-location-view',
+     imports: [RocketMap],
+     template: '<rocket-map style="height: 24rem" [center]="[-3.7038, 40.4168]" [zoom]="11" />',
+   })
+   export class LocationView {}
+   ```
+
+El mapa tiene una altura mínima de `16rem`, comienza centrado en Sabadell (`[2.1085358, 41.5463476]`, en orden `[longitud, latitud]`) con zoom `2` y muestra los controles de navegación por defecto. Si no se configura ningún estilo, usa [Liberty de OpenFreeMap](https://openfreemap.org/quick_start/), un mapa de calles basado en datos de OpenStreetMap que no requiere clave. Sus teselas se descargan de OpenFreeMap, por lo que la aplicación necesita conexión a ese servicio para mostrar el mapa base.
+
+Para usar un estilo base propio en todos los mapas, añade el token `ROCKET_MAP_STYLE` a los `providers` de tu `app.config.ts`:
 
 ```ts
-import { RocketMap } from 'rocket-lib/map';
+import { ApplicationConfig } from '@angular/core';
+import { ROCKET_MAP_STYLE } from '@arakive/ngx-rocket-ui/map';
 
-@Component({
-  imports: [RocketMap],
-  template: '<rocket-map style="height: 24rem" [center]="[-3.7038, 40.4168]" [zoom]="11" />',
-})
-export class LocationView {}
+export const appConfig: ApplicationConfig = {
+  providers: [
+    { provide: ROCKET_MAP_STYLE, useValue: 'https://maps.example.com/styles/streets/style.json' },
+  ],
+};
 ```
 
-Projected layer components can inject `RocketMapRef` and react to its `map` signal. It is `null` until MapLibre initializes and returns to `null` when the map component is destroyed.
+El token acepta una URL o un objeto de estilo compatible con MapLibre. El input `mapStyle` de un `<rocket-map>` tiene prioridad sobre el token, por ejemplo `<rocket-map [mapStyle]="miEstilo" />`. El estilo se aplica al crear el mapa; para cambiarlo después, utiliza la API de MapLibre sobre la instancia expuesta por `RocketMapRef`.
 
-`RocketMarker` is a projected directive that adds one GeoJSON point and circle layer. Its coordinates use `[longitude, latitude]` order. Color and radius can also be configured:
+`RocketMapRef` expone el mapa mediante una signal: vale `null` hasta que se crea la instancia de MapLibre y vuelve a `null` al destruir el componente.
 
-```html
-<rocket-map style="height: 24rem">
-  <rocket-marker [coordinates]="[-3.7038, 40.4168]" />
-  <rocket-marker [coordinates]="[-3.6892, 40.4531]" color="#2563eb" [radius]="9" />
-</rocket-map>
+`RocketMarker` añade un punto como capa GeoJSON. Sus coordenadas siguen el orden `[longitud, latitud]`:
+
+```ts
+import { Component } from '@angular/core';
+import { RocketMap, RocketMarker } from '@arakive/ngx-rocket-ui/map';
+
+@Component({
+  selector: 'app-markers-view',
+  imports: [RocketMap, RocketMarker],
+  template: `
+    <rocket-map style="height: 24rem">
+      <rocket-marker [coordinates]="[-3.7038, 40.4168]" />
+      <rocket-marker [coordinates]="[-3.6892, 40.4531]" color="#2563eb" [radius]="9" />
+    </rocket-map>
+  `,
+})
+export class MarkersView {}
 ```
