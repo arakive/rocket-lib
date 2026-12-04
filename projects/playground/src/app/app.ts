@@ -4,7 +4,14 @@ import { RouterOutlet } from '@angular/router';
 import { RocketButton } from 'rocket-lib/button';
 import { RocketCard } from 'rocket-lib/card';
 import { ColDef, GetDataSource, RocketDataTable } from 'rocket-lib/data-table';
-import { RocketLine, RocketMap, RocketMarker, RocketMarkerGroup } from 'rocket-lib/map';
+import {
+  CustomMarker,
+  type CustomMarkerFeature,
+  RocketLine,
+  RocketMap,
+  RocketMarker,
+  RocketMarkerGroup,
+} from 'rocket-lib/map';
 import { interval, of, tap } from 'rxjs';
 import { ELEMENT_DATA, MOCK_FEATURE_COLLECTION, MOCK_LINE_GEOJSON } from './mocks/mocks';
 import { PeriodicElement } from './models/periodic-element.interface';
@@ -16,6 +23,7 @@ import { PeriodicElement } from './models/periodic-element.interface';
     RocketCard,
     RocketDataTable,
     RocketMap,
+    CustomMarker,
     RocketMarker,
     RocketMarkerGroup,
     RocketLine,
@@ -33,6 +41,19 @@ export class App {
   );
   protected readonly markerGroupGeoJSON = MOCK_FEATURE_COLLECTION;
   protected readonly lineGeoJSON = signal(MOCK_LINE_GEOJSON);
+  protected readonly busStop = signal<CustomMarkerFeature>({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [2.1709, 41.3874] },
+    properties: {
+      name: 'Plaça de Catalunya',
+      line: '24',
+      destination: 'Carmel',
+      minutes: 6,
+    },
+  });
+  protected readonly showBusStopDetails = signal(false);
+  private busArrivalStep = 0;
+  private readonly busArrivalMinutes = [6, 4, 2, 1, 8];
 
   columns: ColDef<PeriodicElement>[] = [
     { key: 'position', label: 'Position' },
@@ -48,5 +69,24 @@ export class App {
         takeUntilDestroyed(),
       )
       .subscribe();
+
+    interval(6000)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.updateBusArrival());
+  }
+
+  protected updateBusArrival(): void {
+    this.busArrivalStep = (this.busArrivalStep + 1) % this.busArrivalMinutes.length;
+    this.busStop.update((feature) => ({
+      ...feature,
+      properties: {
+        ...feature.properties,
+        minutes: this.busArrivalMinutes[this.busArrivalStep],
+      },
+    }));
+  }
+
+  protected toggleBusStopDetails(): void {
+    this.showBusStopDetails.update((visible) => !visible);
   }
 }

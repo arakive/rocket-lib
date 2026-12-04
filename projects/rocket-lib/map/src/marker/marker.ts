@@ -1,6 +1,6 @@
-import type { TemplateRef } from '@angular/core';
+import type { EmbeddedViewRef, TemplateRef } from '@angular/core';
 import { contentChild, Directive, effect, inject, input, ViewContainerRef } from '@angular/core';
-import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap, Popup } from 'maplibre-gl';
 import { RocketMapRef } from '../map-ref';
 
 /** MapLibre source and layer IDs must be unique within a map. */
@@ -13,6 +13,7 @@ let nextMarkerId = 0;
 export class RocketMarker {
   private readonly mapRef = inject(RocketMapRef);
   private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly popups = new Map<Popup, EmbeddedViewRef<unknown>>();
   readonly popupTmp = contentChild<TemplateRef<unknown>>('popup');
 
   /** Point coordinates as [longitude, latitude]. */
@@ -130,19 +131,28 @@ export class RocketMarker {
     }
 
     const view = this.viewContainerRef.createEmbeddedView(template);
+    view.detectChanges();
     const content = document.createElement('div');
     for (const node of view.rootNodes) {
       content.append(node);
     }
 
-    new Popup({ anchor: 'bottom', offset: [0, -(this.radius() + 8)] })
+    const popup = new Popup({ anchor: 'bottom', offset: [0, -(this.radius() + 8)] })
       .setLngLat(this.coordinates())
-      .setDOMContent(content)
-      .addTo(map);
+      .setDOMContent(content);
+    popup.on('close', () => {
+      this.popups.delete(popup);
+      view.destroy();
+    });
+    this.popups.set(popup, view);
+    popup.addTo(map);
   };
 
   /** Removes the layer before its source, as required by MapLibre. */
   private removeLayer(map: MapLibreMap): void {
+    for (const popup of this.popups.keys()) {
+      popup.remove();
+    }
     map.off('click', this.layerId, this.handleMarkerClick);
     map.off('mouseenter', this.layerId, this.handleMarkerMouseEnter);
     map.off('mouseleave', this.layerId, this.handleMarkerMouseLeave);

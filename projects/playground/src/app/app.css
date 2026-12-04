@@ -3,3 +3,178 @@
   flex-direction: column;
   height: 100%;
 }
+
+.bus-stop-icon {
+  position: relative;
+  width: 62px;
+  height: 74px;
+  filter: drop-shadow(0 6px 8px rgb(9 53 73 / 25%));
+  transform-origin: 50% 100%;
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 240ms ease;
+}
+
+.bus-stop-icon:hover {
+  filter: drop-shadow(0 9px 10px rgb(9 53 73 / 30%));
+  transform: rotate(-3deg) scale(1.04);
+}
+
+.bus-stop-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bus-stop-icon__route {
+  position: absolute;
+  top: 2px;
+  right: -5px;
+  display: grid;
+  min-width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0 6px;
+  border: 2px solid #d5faf1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #155e63;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: 0 3px 8px rgb(5 61 73 / 18%);
+}
+
+.bus-stop-icon--soon .bus-stop-icon__route {
+  background: #fef3c7;
+  border-color: #ffffff;
+  color: #78350f;
+}
+
+.bus-stop-popup {
+  box-sizing: border-box;
+  width: 208px;
+  max-width: 100%;
+  color: #17364b;
+}
+
+.bus-stop-popup__eyebrow {
+  margin: 0 0 2px;
+  color: #0f766e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bus-stop-popup__title {
+  margin: 0 18px 12px 0;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.bus-stop-popup__arrival {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 12px;
+  background: #e8f7f4;
+  font-size: 13px;
+}
+
+.bus-stop-popup__arrival > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bus-stop-popup__arrival > div > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bus-stop-popup__arrival strong {
+  color: #075e61;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.bus-stop-popup__line {
+  display: inline-grid;
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 8px;
+  background: #135c69;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.bus-stop-popup__hint {
+  margin: 8px 0 12px;
+  color: #475569;
+  font-size: 11px;
+}
+
+.bus-stop-popup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.bus-stop-popup__actions button {
+  min-height: 34px;
+  border-radius: 9px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.bus-stop-popup__actions button:hover {
+  transform: translateY(-1px);
+}
+
+.bus-stop-popup__actions button:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.bus-stop-popup__action {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.bus-stop-popup__action:hover {
+  background: #0b5b55;
+}
+
+.bus-stop-popup__refresh {
+  background: #e2e8f0;
+  color: #17364b;
+}
+
+.bus-stop-popup__refresh:hover {
+  background: #cbd5e1;
+}
+
+.bus-stop-popup__details {
+  margin: 12px 0 0;
+  border-left: 3px solid #0f766e;
+  padding-left: 9px;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bus-stop-icon,
+  .bus-stop-popup__actions button {
+    transition: none;
+  }
+}

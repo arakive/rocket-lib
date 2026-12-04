@@ -71,6 +71,92 @@
           </rocket-map>
         </section>
 
+        <section class="flex flex-col gap-2" aria-labelledby="custom-bus-marker-title">
+          <div>
+            <h3 id="custom-bus-marker-title" class="font-semibold">Custom marker · parada de bus</h3>
+            <p class="text-sm text-slate-600">
+              Icono HTML con popup interactivo. La llegada simulada cambia cada 6 segundos.
+            </p>
+          </div>
+          <rocket-map class="h-96 bus-stop-map" [center]="[2.1709, 41.3874]" [zoom]="15">
+            <rocket-custom-marker
+              [feature]="busStop()"
+              [ariaLabel]="'Abrir información de la parada ' + busStop().properties?.['name']"
+              anchor="bottom"
+              [popupOffset]="72"
+            >
+              <ng-template #marker let-feature>
+                <div
+                  class="bus-stop-icon"
+                  [class.bus-stop-icon--soon]="feature.properties?.['minutes'] <= 2"
+                >
+                  <svg viewBox="0 0 84 100" aria-hidden="true" focusable="false">
+                    <defs>
+                      <linearGradient id="bus-stop-gradient" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#27c6bb" />
+                        <stop offset="52%" stop-color="#078f9a" />
+                        <stop offset="100%" stop-color="#125a84" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M42 4C22 4 8 19 8 39c0 18 12 34 30 58 2 3 3 3 4 3s2 0 4-3c18-24 30-40 30-58C76 19 62 4 42 4Z"
+                      fill="url(#bus-stop-gradient)"
+                    />
+                    <path
+                      d="M20 24c5-8 13-12 22-12"
+                      fill="none"
+                      stroke="#ffffff"
+                      stroke-linecap="round"
+                      stroke-width="3"
+                      opacity=".45"
+                    />
+                    <circle cx="42" cy="40" r="24" fill="#f7fffe" />
+                    <rect x="28" y="29" width="28" height="23" rx="6" fill="#145674" />
+                    <rect x="31" y="33" width="22" height="10" rx="2.5" fill="#c8f7ed" />
+                    <path d="M42 33v10" stroke="#145674" stroke-width="2" />
+                    <circle cx="34" cy="47" r="2" fill="#ffffff" />
+                    <circle cx="50" cy="47" r="2" fill="#ffffff" />
+                    <path d="M33 52v3m18-3v3" stroke="#145674" stroke-linecap="round" stroke-width="3" />
+                  </svg>
+                  <span class="bus-stop-icon__route">{{ feature.properties?.['line'] }}</span>
+                </div>
+              </ng-template>
+              <ng-template #popup let-feature>
+                <div class="bus-stop-popup">
+                  <p class="bus-stop-popup__eyebrow">Próxima parada</p>
+                  <h4 class="bus-stop-popup__title">{{ feature.properties?.['name'] }}</h4>
+                  <div class="bus-stop-popup__arrival">
+                    <div>
+                      <span class="bus-stop-popup__line">{{ feature.properties?.['line'] }}</span>
+                      <span>hacia {{ feature.properties?.['destination'] }}</span>
+                    </div>
+                    <strong aria-live="polite">{{ feature.properties?.['minutes'] }} min</strong>
+                  </div>
+                  <p class="bus-stop-popup__hint">Datos simulados · actualización cada 6 segundos</p>
+                  <div class="bus-stop-popup__actions">
+                    <button
+                      type="button"
+                      class="bus-stop-popup__action"
+                      (click)="toggleBusStopDetails()"
+                    >
+                      {{ showBusStopDetails() ? 'Ocultar detalles' : 'Ver detalles' }}
+                    </button>
+                    <button type="button" class="bus-stop-popup__refresh" (click)="updateBusArrival()">
+                      Actualizar llegada
+                    </button>
+                  </div>
+                  @if (showBusStopDetails()) {
+                    <p class="bus-stop-popup__details">
+                      Esta parada conecta el centro con la línea 24. Puedes mantener el popup abierto
+                      mientras cambia el tiempo de llegada.
+                    </p>
+                  }
+                </div>
+              </ng-template>
+            </rocket-custom-marker>
+          </rocket-map>
+        </section>
+
         <section class="flex flex-col gap-2" aria-labelledby="default-group-title">
           <div>
             <h3 id="default-group-title" class="font-semibold">

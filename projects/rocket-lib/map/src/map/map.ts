@@ -12,6 +12,7 @@ import {
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 import { RocketMapRef } from '../map-ref';
 import { ROCKET_MAP_STYLE } from '../map-style.token';
+import { redirectOpenFreeMapRequest } from '../openfreemap-request';
 
 @Component({
   selector: 'rocket-map',
@@ -46,6 +47,7 @@ export class RocketMap implements OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.mapRef.map.set(null);
+    this.mapRef.markerConstructor.set(null);
     this.mapRef.popupConstructor.set(null);
     this.map?.remove();
     this.map = null;
@@ -56,7 +58,7 @@ export class RocketMap implements OnDestroy {
       return;
     }
 
-    const { Map, NavigationControl, Popup, setWorkerUrl } = await import('maplibre-gl');
+    const { Map, Marker, NavigationControl, Popup, setWorkerUrl } = await import('maplibre-gl');
     if (this.destroyed) {
       return;
     }
@@ -70,6 +72,7 @@ export class RocketMap implements OnDestroy {
       center: this.center(),
       zoom: this.zoom(),
       fadeDuration: 0,
+      transformRequest: redirectOpenFreeMapRequest,
     };
 
     this.map = new Map(options);
@@ -77,6 +80,7 @@ export class RocketMap implements OnDestroy {
       this.map.addControl(new NavigationControl(), 'top-right');
     }
     this.mapRef.popupConstructor.set(Popup);
+    this.mapRef.markerConstructor.set(Marker);
     this.mapRef.map.set(this.map);
   }
 }

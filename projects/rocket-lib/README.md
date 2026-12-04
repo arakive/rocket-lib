@@ -135,7 +135,7 @@ flowchart LR
    export class LocationView {}
    ```
 
-El mapa tiene una altura mínima de `16rem`, comienza centrado en Sabadell (`[2.1085358, 41.5463476]`, en orden `[longitud, latitud]`) con zoom `2` y muestra los controles de navegación por defecto. Si no se configura ningún estilo, usa [Liberty de OpenFreeMap](https://openfreemap.org/quick_start/), un mapa de calles basado en datos de OpenStreetMap que no requiere clave. Sus teselas se descargan de OpenFreeMap, por lo que la aplicación necesita conexión a ese servicio para mostrar el mapa base.
+El mapa tiene una altura mínima de `16rem`, comienza centrado en Sabadell (`[2.1085358, 41.5463476]`, en orden `[longitud, latitud]`) con zoom `2` y muestra los controles de navegación por defecto. Si no se configura ningún estilo, usa [Liberty de OpenFreeMap](https://openfreemap.org/quick_start/), un mapa de calles basado en datos de OpenStreetMap que no requiere clave. Sus teselas se descargan de OpenFreeMap, por lo que la aplicación necesita conexión a ese servicio para mostrar el mapa base. Las peticiones de `/planet` se dirigen a `/backup_planet`, el endpoint equivalente de OpenFreeMap, para evitar bloqueos de filtros del navegador.
 
 Para usar un estilo base propio en todos los mapas, añade el token `ROCKET_MAP_STYLE` a los `providers` de tu `app.config.ts`:
 
@@ -172,3 +172,44 @@ import { RocketMap, RocketMarker } from '@arakive/ngx-rocket-ui/map';
 })
 export class MarkersView {}
 ```
+
+`CustomMarker` permite dibujar un icono HTML con una plantilla Angular. El input `feature` acepta un GeoJSON `Point`; la plantilla recibe el feature como valor implícito. Puedes acceder a sus propiedades directamente o declararlas con `@let`:
+
+```ts
+import { Component, signal } from '@angular/core';
+import { CustomMarker, RocketMap, type CustomMarkerFeature } from '@arakive/ngx-rocket-ui/map';
+
+@Component({
+  selector: 'app-custom-marker-view',
+  imports: [RocketMap, CustomMarker],
+  template: `
+    <rocket-map style="height: 24rem">
+      <rocket-custom-marker
+        [feature]="place"
+        [ariaLabel]="'Abrir detalles de ' + place.properties?.['name']"
+      >
+        <ng-template #marker let-feature>
+          @let properties = feature.properties;
+          <div class="place-icon" [class.place-icon--active]="properties?.['active']">
+            {{ properties?.['name'] }}
+          </div>
+        </ng-template>
+        <ng-template #popup let-feature>
+          <p>{{ feature.properties?.['name'] }}</p>
+          <button type="button" (click)="selectedPlace.set(feature)">Ver detalles</button>
+        </ng-template>
+      </rocket-custom-marker>
+    </rocket-map>
+  `,
+})
+export class CustomMarkerView {
+  readonly selectedPlace = signal<CustomMarkerFeature | null>(null);
+  readonly place: CustomMarkerFeature = {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [-3.7038, 40.4168] },
+    properties: { name: 'Madrid', active: true },
+  };
+}
+```
+
+El popup crea su contenido al abrirse y lo destruye al cerrarse. Su plantilla conserva los bindings y eventos de Angular y recibe el feature actualizado. Si el icono no contiene texto visible, usa `ariaLabel` para dar nombre al marcador interactivo.
