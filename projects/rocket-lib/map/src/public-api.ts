@@ -5,3 +5,4 @@ export * from './map/map';
 export * from './marker-group/marker-group';
 export * from './marker/marker';
 export * from './custom-marker/custom-marker';
+export * from './custom-marker-group/custom-marker-group';

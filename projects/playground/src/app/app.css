@@ -172,8 +172,102 @@
   line-height: 1.5;
 }
 
+.place-marker {
+  --place-marker-color: #0e7490;
+  display: block;
+  width: 40px;
+  height: 48px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgb(8 47 73 / 28%));
+  transform-origin: 50% 100%;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.place-marker:hover {
+  filter: drop-shadow(0 6px 7px rgb(8 47 73 / 32%));
+  transform: scale(1.05);
+}
+
+.place-marker--park {
+  --place-marker-color: #15803d;
+}
+
+.place-marker--bridge {
+  --place-marker-color: #b45309;
+}
+
+.place-marker__pin {
+  fill: var(--place-marker-color);
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.place-marker__shine {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-width: 2;
+  opacity: 0.45;
+}
+
+.place-marker__disc {
+  fill: #fff;
+}
+
+.place-marker__symbol {
+  fill: none;
+  stroke: var(--place-marker-color);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.place-cluster {
+  display: grid;
+  min-width: 42px;
+  height: 42px;
+  place-items: center;
+  padding: 0 8px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #155e75;
+  box-shadow: 0 3px 10px #082f4966;
+  color: #fff;
+  font-weight: 800;
+}
+
+.place-popup {
+  max-width: 220px;
+  color: #17364b;
+}
+
+.place-popup h4 {
+  margin: 0 16px 5px 0;
+  font-weight: 700;
+}
+
+.place-popup p {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.place-popup button {
+  border-radius: 7px;
+  background: #0e7490;
+  padding: 6px 9px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.place-popup button:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bus-stop-icon,
+  .place-marker,
   .bus-stop-popup__actions button {
     transition: none;
   }

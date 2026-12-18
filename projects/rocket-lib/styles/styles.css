@@ -30,3 +30,17 @@
   border-radius: 0.25rem;
   border: 1px solid #8b8b8b;
 }
+
+.rocket-custom-marker-cluster {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: #0e7490;
+  box-shadow: 0 2px 8px #082f4966;
+  color: #fff;
+  font-weight: 700;
+}

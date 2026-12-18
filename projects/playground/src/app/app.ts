@@ -6,6 +6,7 @@ import { RocketCard } from 'rocket-lib/card';
 import { ColDef, GetDataSource, RocketDataTable } from 'rocket-lib/data-table';
 import {
   CustomMarker,
+  CustomMarkerGroup,
   type CustomMarkerFeature,
   RocketLine,
   RocketMap,
@@ -24,6 +25,7 @@ import { PeriodicElement } from './models/periodic-element.interface';
     RocketDataTable,
     RocketMap,
     CustomMarker,
+    CustomMarkerGroup,
     RocketMarker,
     RocketMarkerGroup,
     RocketLine,
@@ -40,6 +42,9 @@ export class App {
     of({ records: ELEMENT_DATA, totalRecords: ELEMENT_DATA.length }),
   );
   protected readonly markerGroupGeoJSON = MOCK_FEATURE_COLLECTION;
+  protected readonly customMarkerGroupGeoJSON = signal(MOCK_FEATURE_COLLECTION);
+  protected readonly placeLabel = (feature: CustomMarkerFeature) =>
+    `Abrir información de ${feature.properties?.['name'] ?? 'punto'}`;
   protected readonly lineGeoJSON = signal(MOCK_LINE_GEOJSON);
   protected readonly busStop = signal<CustomMarkerFeature>({
     type: 'Feature',
@@ -88,5 +93,21 @@ export class App {
 
   protected toggleBusStopDetails(): void {
     this.showBusStopDetails.update((visible) => !visible);
+  }
+
+  protected moveGroupPlace(): void {
+    this.customMarkerGroupGeoJSON.update((collection) => ({
+      ...collection,
+      features: collection.features.map((feature, index) => index === 0
+        ? {
+            ...feature,
+            geometry: {
+              ...feature.geometry,
+              coordinates: [feature.geometry.coordinates[0] + 0.0002, feature.geometry.coordinates[1]],
+            },
+            properties: { ...feature.properties, name: 'Catedral de Girona · actualizada' },
+          }
+        : feature),
+    }));
   }
 }

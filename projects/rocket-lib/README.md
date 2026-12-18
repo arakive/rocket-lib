@@ -213,3 +213,49 @@ export class CustomMarkerView {
 ```
 
 El popup crea su contenido al abrirse y lo destruye al cerrarse. Su plantilla conserva los bindings y eventos de Angular y recibe el feature actualizado. Si el icono no contiene texto visible, usa `ariaLabel` para dar nombre al marcador interactivo.
+
+`CustomMarkerGroup` dibuja una colección GeoJSON de puntos con iconos HTML. `#marker` recibe cada feature como valor implícito; `#cluster` recibe un feature de cluster con `point_count` en sus propiedades. Al pulsar un cluster, el mapa se acerca para mostrar sus puntos. Si se omite `#cluster`, se usa un círculo con el recuento.
+
+```ts
+import { Component, signal } from '@angular/core';
+import type { FeatureCollection, Point } from 'geojson';
+import { CustomMarkerGroup, RocketMap, type CustomMarkerFeature } from '@arakive/ngx-rocket-ui/map';
+
+@Component({
+  selector: 'app-places',
+  imports: [RocketMap, CustomMarkerGroup],
+  template: `
+    <rocket-map style="height: 24rem">
+      <rocket-custom-marker-group
+        [geojson]="places()"
+        [ariaLabel]="placeLabel"
+        cluster
+        [clusterRadius]="60"
+        multiplePopup
+        anchor="bottom"
+      >
+        <ng-template #marker let-feature>
+          <div class="place-icon">{{ feature.properties?.['name'] }}</div>
+        </ng-template>
+        <ng-template #cluster let-feature>
+          <div class="place-cluster">{{ feature.properties?.['point_count'] }}</div>
+        </ng-template>
+        <ng-template #popup let-feature>
+          <button type="button" (click)="select(feature)">Abrir {{ feature.properties?.['name'] }}</button>
+        </ng-template>
+      </rocket-custom-marker-group>
+    </rocket-map>
+  `,
+})
+export class PlacesView {
+  readonly places = signal<FeatureCollection<Point>>({ type: 'FeatureCollection', features: [] });
+  readonly placeLabel = (feature: CustomMarkerFeature) =>
+    `Abrir ${feature.properties?.['name'] ?? 'punto'}`;
+
+  select(feature: CustomMarkerFeature): void {
+    // Abre el detalle en tu aplicación.
+  }
+}
+```
+
+`geojson` admite nuevas colecciones: los puntos que conservan el mismo `feature.id` actualizan posición, icono y popup abierto sin recrear el marcador. Para conservar esa identidad, asigna un ID único y estable a cada punto. Si no hay ID, se usa `properties.id` o el índice. `#popup` se crea al abrirse y se destruye al cerrarse. `multiplePopup`, `popupOffset`, `cluster` y `clusterRadius` funcionan como en `RocketMarkerGroup`. El estilo de cada icono se controla desde las plantillas HTML; las opciones `layer`, `color` y `radius` de las capas MapLibre no se aplican a iconos HTML.
